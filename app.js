@@ -103,10 +103,12 @@ $("aiGenerateBtn").addEventListener("click", async () => {
       throw new Error(data.error || "Die KI-Anfrage ist fehlgeschlagen.");
     }
 
-    $("aiResult").textContent =
-      typeof data.generated === "string"
-        ? data.generated
-        : JSON.stringify(data.generated, null, 2);
+    const result = data.generated;
+   
+aiResult.textContent =
+  result?.choices?.[0]?.message?.content ||
+  result?.response ||
+  (typeof result === "string" ? result : JSON.stringify(result, null, 2));
 
     $("aiStatus").textContent = "Fakt erfolgreich erstellt!";
   } catch (error) {
