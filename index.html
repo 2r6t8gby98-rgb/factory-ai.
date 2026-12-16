@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10131c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FACTORY AI">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>FACTORY AI</title>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">AI VIDEO AUTOMATION STUDIO</div>
+      <h1>FACTORY <span>AI</span></h1>
+    </div>
+    <div class="live"><i></i> FREE EDITION</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">DEIN CONTENT-DASHBOARD</p>
+        <h2>Deine Ideen.<br><em>Deine Freigabe.</em></h2>
+        <p class="muted">Drei Faktenvideos vorbereiten, prüfen und für deine Kanäle verwalten.</p>
+      </div>
+      <div class="hero-mark">F<span>AI</span></div>
+    </section>
+
+    <section class="stats">
+      <article><strong id="countAll">3</strong><small>Projekte</small></article>
+      <article><strong id="countApproved">0</strong><small>Freigegeben</small></article>
+      <article><strong id="countOpen">3</strong><small>Offen</small></article>
+    </section>
+
+    <section class="section-head">
+      <div><p class="eyebrow">TAGESPLAN</p><h2>Deine Videos</h2></div>
+      <button class="small-btn" id="resetBtn" type="button">Zurücksetzen</button>
+    </section>
+    <div id="videoList" class="video-list"></div>
+
+    <section class="panel">
+      <p class="eyebrow">VERÖFFENTLICHUNG</p>
+      <h2>Deine Plattformen</h2>
+      <div class="platform-row">
+        <label class="platform"><input type="checkbox" id="youtube" checked><span class="platform-icon yt">▶</span><span><b>YouTube Shorts</b><small>Upload-Schnittstelle später verbinden</small></span></label>
+        <label class="platform"><input type="checkbox" id="tiktok" checked><span class="platform-icon tt">♪</span><span><b>TikTok</b><small>Upload-Schnittstelle später verbinden</small></span></label>
+      </div>
+      <p class="notice">Die Freigabe in dieser Version markiert dein Projekt nur als freigegeben. Es wird noch kein Video hochgeladen.</p>
+      <button class="primary-btn" id="exportBtn" type="button">Freigegebene Projekte exportieren</button>
+      <p id="exportStatus" class="muted tiny" aria-live="polite"></p>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">PRODUKTIONSVORGABEN</p>
+      <h2>Dein Standard</h2>
+      <div class="settings-grid">
+        <div><small>Format</small><b>9:16 · 1080 × 1920</b></div>
+        <div><small>Länge</small><b>60 Sekunden</b></div>
+        <div><small>Stimme</small><b>Männlich · tief</b></div>
+        <div><small>Material</small><b>Kostenlose Stockclips</b></div>
+        <div><small>Untertitel</small><b>Groß · animiert</b></div>
+        <div><small>Musik</small><b>Dezent · spannend</b></div>
+      </div>
+    </section>
+
+    <footer>FACTORY AI · VERSION 0.1 · Deine Daten bleiben in diesem Browser.</footer>
+  </main>
+
+  <dialog id="editor">
+    <form method="dialog" id="editorForm">
+      <div class="modal-head"><div><p class="eyebrow">VIDEO BEARBEITEN</p><h2 id="editTitle">Projekt</h2></div><button class="close-btn" value="cancel" aria-label="Schließen">×</button></div>
+      <label class="field">Titel<input id="titleInput" maxlength="100"></label>
+      <label class="field">Einstieg / Hook<textarea id="hookInput" rows="2"></textarea></label>
+      <label class="field">Sprechertext<textarea id="scriptInput" rows="10"></textarea></label>
+      <label class="field">Stockvideo-Suchbegriffe<input id="stockInput"></label>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="saveBtn" type="button">Änderungen speichern</button>
+        <button class="primary-btn" id="approveBtn" type="button">Freigeben</button>
+      </div>
+      <p class="notice">Hinweis: Die Fakten und Quellen bitte vor Veröffentlichung selbst noch einmal prüfen.</p>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
