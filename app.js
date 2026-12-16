@@ -105,10 +105,20 @@ $("aiGenerateBtn").addEventListener("click", async () => {
 
     const result = data.generated;
    
-aiResult.textContent =
+const scriptText =
   result?.choices?.[0]?.message?.content ||
   result?.response ||
-  (typeof result === "string" ? result : JSON.stringify(result, null, 2));
+  (typeof result === "string" ? result : JSON.stringify(result));
+
+aiResult.innerHTML = scriptText
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+  .replace(/---/g, "<hr>")
+  .replace(/\n/g, "<br>");
+
+aiResult.style.whiteSpace = "normal";
 
     $("aiStatus").textContent = "Fakt erfolgreich erstellt!";
   } catch (error) {
