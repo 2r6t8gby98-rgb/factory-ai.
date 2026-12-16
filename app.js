@@ -120,6 +120,81 @@ aiResult.innerHTML = scriptText
 
 aiResult.style.whiteSpace = "normal";
 
+      // CARTOON-SZENEN ERSTELLEN
+      let cartoonButton = document.getElementById("cartoonButton");
+
+      if (!cartoonButton) {
+        cartoonButton = document.createElement("button");
+        cartoonButton.id = "cartoonButton";
+        cartoonButton.textContent = "🎨 Cartoon-Szenen erstellen";
+        aiResult.insertAdjacentElement("afterend", cartoonButton);
+      }
+
+      let cartoonGallery = document.getElementById("cartoonGallery");
+
+      if (!cartoonGallery) {
+        cartoonGallery = document.createElement("div");
+        cartoonGallery.id = "cartoonGallery";
+        cartoonButton.insertAdjacentElement("afterend", cartoonGallery);
+      }
+
+      cartoonButton.onclick = async () => {
+        cartoonButton.disabled = true;
+        cartoonButton.textContent = "Cartoon-Szenen werden erstellt...";
+        cartoonGallery.innerHTML = "";
+
+        try {
+          const scenes = [...scriptText.matchAll(/\*\*Szene\s*(\d+)\*\*([\s\S]*?)(?=\*\*Szene\s*\d+\*\*|$)/gi)]
+            .slice(0, 5);
+
+          if (!scenes.length) {
+            throw new Error("Keine Szenen im Skript gefunden.");
+          }
+
+          for (const scene of scenes) {
+            const sceneText = scene[2].trim();
+
+            const imageResponse = await fetch(
+              "https://damp-hall-64a0.steinfiete.workers.dev/generate-image",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  topic,
+                  scene: sceneText.slice(0, 1000)
+                })
+              }
+            );
+
+            const imageData = await imageResponse.json();
+
+            if (!imageResponse.ok || !imageData.success) {
+              throw new Error(imageData.error || "Bild konnte nicht erstellt werden.");
+            }
+
+            const card = document.createElement("div");
+            const heading = document.createElement("h3");
+            heading.textContent = "Szene " + scene[1];
+
+            const img = document.createElement("img");
+            img.src = imageData.image;
+            img.alt = "Cartoon-Szene " + scene[1];
+            img.style.width = "100%";
+            img.style.borderRadius = "14px";
+
+            card.append(heading, img);
+            cartoonGallery.appendChild(card);
+          }
+
+          cartoonButton.textContent = "Cartoon-Szenen erstellt!";
+        } catch (error) {
+          cartoonButton.textContent = "Erneut versuchen";
+          $("aiStatus").textContent = "Bildfehler: " + error.message;
+        } finally {
+          cartoonButton.disabled = false;
+        }
+      };
+
     $("aiStatus").textContent = "Fakt erfolgreich erstellt!";
   } catch (error) {
     $("aiStatus").textContent = "Fehler: " + error.message;
