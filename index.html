@@ -31,7 +31,25 @@
     <section class="section-head"><div><p class="eyebrow">TAGESPLAN</p><h2>Deine Videos</h2></div><button class="small-btn" id="resetBtn" type="button">Zurücksetzen</button></section>
     <div id="videoList" class="video-list"></div>
 
-    <section class="panel maker" id="maker">
+   
+<section class="panel" id="aiCreator">
+  <p class="eyebrow">KI-ASSISTENT</p>
+  <h2>Neuen Fakt erstellen</h2>
+  <p class="muted">Gib ein Thema ein und FACTORY AI erstellt daraus ein Videoskript.</p>
+
+  <label class="field">
+    Thema für dein Video
+    <textarea id="aiTopic" rows="3" placeholder="Zum Beispiel: 5 unglaubliche Fakten über das Weltall"></textarea>
+  </label>
+
+  <button class="primary-btn" id="aiGenerateBtn" type="button">
+    KI-Fakt erstellen
+  </button>
+
+  <p id="aiStatus" class="muted tiny"></p>
+  <div id="aiResult"></div>
+</section>
+ <section class="panel maker" id="maker">
       <p class="eyebrow">PRODUKTION · ERSTER FUNKTIONSTEST</p>
       <h2>Dein Video erstellen</h2>
       <p class="muted">Wähle ein Hintergrundvideo und optional eine bereits vorhandene Sprachaufnahme oder Musikdatei aus der iPhone-Dateien-App. FACTORY AI legt Hook und animierte Untertitel darüber und exportiert einen Videoclip.</p>
