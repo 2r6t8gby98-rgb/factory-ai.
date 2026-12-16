@@ -109,7 +109,7 @@ const scriptText =
   result?.choices?.[0]?.message?.content ||
   result?.response ||
   (typeof result === "string" ? result : JSON.stringify(result));
-
+const aiResult = $("aiResult");
 aiResult.innerHTML = scriptText
   .replace(/&/g, "&amp;")
   .replace(/</g, "&lt;")
