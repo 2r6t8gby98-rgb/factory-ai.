@@ -75,4 +75,44 @@ async function renderVideo(){
 }
 $("renderBtn").addEventListener("click",renderVideo);
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+$("aiGenerateBtn").addEventListener("click", async () => {
+  const topic = $("aiTopic").value.trim();
+  if (!topic) {
+    $("aiStatus").textContent = "Bitte gib zuerst ein Thema ein.";
+    return;
+  }
+
+  $("aiGenerateBtn").disabled = true;
+  $("aiStatus").textContent = "FACTORY AI recherchiert ...";
+
+  try {
+    const response = await fetch(
+      "https://damp-hall-64a0.steinfiete.workers.dev/generate",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ topic })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "Die KI-Anfrage ist fehlgeschlagen.");
+    }
+
+    $("aiResult").textContent =
+      typeof data.generated === "string"
+        ? data.generated
+        : JSON.stringify(data.generated, null, 2);
+
+    $("aiStatus").textContent = "Fakt erfolgreich erstellt!";
+  } catch (error) {
+    $("aiStatus").textContent = "Fehler: " + error.message;
+  } finally {
+    $("aiGenerateBtn").disabled = false;
+  }
+});
 render();
