@@ -14,63 +14,70 @@
 </head>
 <body>
   <header class="topbar">
-    <div>
-      <div class="eyebrow">AI VIDEO AUTOMATION STUDIO</div>
-      <h1>FACTORY <span>AI</span></h1>
-    </div>
-    <div class="live"><i></i> FREE EDITION</div>
+    <div><div class="eyebrow">AI VIDEO STUDIO</div><h1>FACTORY <span>AI</span></h1></div>
+    <div class="live"><i></i> VERSION 0.2</div>
   </header>
-
   <main>
     <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">DEIN CONTENT-DASHBOARD</p>
-        <h2>Deine Ideen.<br><em>Deine Freigabe.</em></h2>
-        <p class="muted">Drei Faktenvideos vorbereiten, prüfen und für deine Kanäle verwalten.</p>
-      </div>
+      <div class="hero-copy"><p class="eyebrow">DEIN CONTENT-DASHBOARD</p><h2>Deine Ideen.<br><em>Deine Freigabe.</em></h2>
+      <p class="muted">Bereite Fakten vor, erstelle einen ersten Videoclip und prüfe ihn vor der Veröffentlichung.</p></div>
       <div class="hero-mark">F<span>AI</span></div>
     </section>
-
     <section class="stats">
       <article><strong id="countAll">3</strong><small>Projekte</small></article>
       <article><strong id="countApproved">0</strong><small>Freigegeben</small></article>
       <article><strong id="countOpen">3</strong><small>Offen</small></article>
     </section>
-
-    <section class="section-head">
-      <div><p class="eyebrow">TAGESPLAN</p><h2>Deine Videos</h2></div>
-      <button class="small-btn" id="resetBtn" type="button">Zurücksetzen</button>
-    </section>
+    <section class="section-head"><div><p class="eyebrow">TAGESPLAN</p><h2>Deine Videos</h2></div><button class="small-btn" id="resetBtn" type="button">Zurücksetzen</button></section>
     <div id="videoList" class="video-list"></div>
 
-    <section class="panel">
-      <p class="eyebrow">VERÖFFENTLICHUNG</p>
-      <h2>Deine Plattformen</h2>
-      <div class="platform-row">
-        <label class="platform"><input type="checkbox" id="youtube" checked><span class="platform-icon yt">▶</span><span><b>YouTube Shorts</b><small>Upload-Schnittstelle später verbinden</small></span></label>
-        <label class="platform"><input type="checkbox" id="tiktok" checked><span class="platform-icon tt">♪</span><span><b>TikTok</b><small>Upload-Schnittstelle später verbinden</small></span></label>
+    <section class="panel maker" id="maker">
+      <p class="eyebrow">PRODUKTION · ERSTER FUNKTIONSTEST</p>
+      <h2>Dein Video erstellen</h2>
+      <p class="muted">Wähle ein Hintergrundvideo und optional eine bereits vorhandene Sprachaufnahme oder Musikdatei aus der iPhone-Dateien-App. FACTORY AI legt Hook und animierte Untertitel darüber und exportiert einen Videoclip.</p>
+      <label class="field">Projekt auswählen<select id="projectSelect"></select></label>
+      <label class="field">Hintergrundvideo (MP4 oder MOV)<input id="backgroundFile" type="file" accept="video/mp4,video/quicktime,video/*"></label>
+      <p class="hint">Du kannst einen Clip aus „Dateien“ oder deiner Fotomediathek wählen. Verwende nur Material, das du nutzen darfst.</p>
+      <label class="field">Sprachaufnahme oder Musik (optional)<input id="audioFile" type="file" accept="audio/*"></label>
+      <p class="hint">In dieser Testversion wird noch keine KI-Stimme erzeugt. Hier kannst du eine vorhandene Audiodatei hinzufügen.</p>
+      <label class="field">Videolänge
+        <select id="durationSelect"><option value="15">15 Sekunden – Test</option><option value="30" selected>30 Sekunden</option><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option></select>
+      </label>
+      <button class="primary-btn" id="renderBtn" type="button">Testvideo erstellen</button>
+      <p id="renderStatus" class="muted tiny" aria-live="polite">Noch kein Video erstellt.</p>
+      <div id="previewWrap" class="preview-wrap" hidden>
+        <video id="resultVideo" controls playsinline></video>
+        <a id="downloadVideo" class="download-btn" download="factory-ai-video.mp4">Video herunterladen</a>
       </div>
-      <p class="notice">Die Freigabe in dieser Version markiert dein Projekt nur als freigegeben. Es wird noch kein Video hochgeladen.</p>
-      <button class="primary-btn" id="exportBtn" type="button">Freigegebene Projekte exportieren</button>
+      <canvas id="renderCanvas" width="720" height="1280" hidden></canvas>
+      <video id="sourceVideo" playsinline muted hidden></video>
+      <audio id="sourceAudio" playsinline hidden></audio>
+      <div class="notice">Wichtig: Dies ist die erste lokale Render-Stufe. Sie erstellt einen MP4-Clip aus deinem Hintergrundvideo und Text. KI-Recherche, automatische männliche Stimme, automatische Stockclip-Suche und Plattform-Upload sind noch nicht angeschlossen.</div>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">VERÖFFENTLICHUNG</p><h2>Deine Plattformen</h2>
+      <div class="platform-row">
+        <label class="platform"><input type="checkbox" id="youtube" checked><span class="platform-icon yt">▶</span><span><b>YouTube Shorts</b><small>Manueller Upload nach deinem Klick</small></span></label>
+        <label class="platform"><input type="checkbox" id="tiktok" checked><span class="platform-icon tt">♪</span><span><b>TikTok</b><small>Manueller Upload nach deinem Klick</small></span></label>
+      </div>
+      <p class="notice">„Freigeben“ bestätigt nur den Inhalt. Nach dem Videoexport lädst du die MP4-Datei manuell in YouTube oder TikTok hoch. Der direkte Upload aus FACTORY AI ist noch nicht verfügbar.</p>
+      <button class="primary-btn" id="exportBtn" type="button">Freigegebene Projekte als JSON sichern</button>
       <p id="exportStatus" class="muted tiny" aria-live="polite"></p>
     </section>
-
     <section class="panel">
-      <p class="eyebrow">PRODUKTIONSVORGABEN</p>
-      <h2>Dein Standard</h2>
+      <p class="eyebrow">PRODUKTIONSVORGABEN</p><h2>Dein Standard</h2>
       <div class="settings-grid">
-        <div><small>Format</small><b>9:16 · 1080 × 1920</b></div>
-        <div><small>Länge</small><b>60 Sekunden</b></div>
-        <div><small>Stimme</small><b>Männlich · tief</b></div>
-        <div><small>Material</small><b>Kostenlose Stockclips</b></div>
+        <div><small>Format</small><b>9:16 · 720 × 1280 Testexport</b></div>
+        <div><small>Ziel</small><b>Bis zu 60 Sekunden</b></div>
+        <div><small>Stimme</small><b>Audiodatei optional</b></div>
+        <div><small>Material</small><b>Eigenes / lizenziertes Video</b></div>
         <div><small>Untertitel</small><b>Groß · animiert</b></div>
-        <div><small>Musik</small><b>Dezent · spannend</b></div>
+        <div><small>Export</small><b>MP4, sofern Safari es unterstützt</b></div>
       </div>
     </section>
-
-    <footer>FACTORY AI · VERSION 0.1 · Deine Daten bleiben in diesem Browser.</footer>
+    <footer>FACTORY AI · VERSION 0.2 · Projekte werden lokal in diesem Browser gespeichert.</footer>
   </main>
-
   <dialog id="editor">
     <form method="dialog" id="editorForm">
       <div class="modal-head"><div><p class="eyebrow">VIDEO BEARBEITEN</p><h2 id="editTitle">Projekt</h2></div><button class="close-btn" value="cancel" aria-label="Schließen">×</button></div>
@@ -78,11 +85,8 @@
       <label class="field">Einstieg / Hook<textarea id="hookInput" rows="2"></textarea></label>
       <label class="field">Sprechertext<textarea id="scriptInput" rows="10"></textarea></label>
       <label class="field">Stockvideo-Suchbegriffe<input id="stockInput"></label>
-      <div class="modal-actions">
-        <button class="secondary-btn" id="saveBtn" type="button">Änderungen speichern</button>
-        <button class="primary-btn" id="approveBtn" type="button">Freigeben</button>
-      </div>
-      <p class="notice">Hinweis: Die Fakten und Quellen bitte vor Veröffentlichung selbst noch einmal prüfen.</p>
+      <div class="modal-actions"><button class="secondary-btn" id="saveBtn" type="button">Änderungen speichern</button><button class="primary-btn" id="approveBtn" type="button">Freigeben</button></div>
+      <p class="notice">Die Fakten und Quellen bitte vor Veröffentlichung selbst noch einmal prüfen.</p>
     </form>
   </dialog>
   <script src="app.js"></script>

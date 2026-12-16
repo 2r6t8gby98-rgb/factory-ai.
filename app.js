@@ -3,49 +3,76 @@ const SEED = [
  {id:2,title:"Auf der Venus dauert ein Tag länger als ein Jahr",category:"Weltraum",hook:"Auf einem Planeten dauert ein Tag länger als ein ganzes Jahr!",script:"Es gibt einen Planeten, auf dem ein Tag länger dauert als ein ganzes Jahr. Wir sprechen von der Venus. Eine vollständige Drehung um die eigene Achse dauert dort ungefähr 243 Erdentage. Für eine Runde um die Sonne braucht die Venus dagegen nur ungefähr 225 Erdentage. Das bedeutet: Ein Venusjahr ist kürzer als ein Venustag! Außerdem dreht sich die Venus rückwärts im Vergleich zu den meisten Planeten. Und mit rund 465 Grad Celsius an der Oberfläche ist sie extrem heiß. Würdest du einen Tag auf der Venus erleben wollen?",stock:"Venus planet; solar system animation; Venus surface NASA",status:"Offen",sources:"NASA Solar System Exploration"},
  {id:3,title:"Dein Gehirn kann selbst keinen Schmerz fühlen",category:"Mensch & Körper",hook:"Dein Gehirn verarbeitet Schmerz – kann ihn selbst aber nicht fühlen.",script:"Wusstest du, dass dein Gehirngewebe selbst keinen Schmerz fühlen kann? Das klingt verrückt, denn schließlich verarbeitet dein Gehirn jeden Schmerz. Der Grund: Das Gehirngewebe selbst besitzt keine Schmerzrezeptoren. Schmerzempfindliche Strukturen finden sich jedoch unter anderem in den Hirnhäuten und Blutgefäßen. Deshalb können Erkrankungen oder Reizungen dieser Strukturen starke Kopfschmerzen verursachen. Bei bestimmten neurochirurgischen Eingriffen kann eine Person deshalb wach sein – das Gehirngewebe selbst muss dabei nicht schmerzbetäubt werden. Unser Körper ist faszinierend, oder? Kennst du noch einen solchen Fakt?",stock:"human brain 3D; neurons animation; medical brain anatomy",status:"Offen",sources:"BrainFacts.org; Johns Hopkins Medicine"}
 ];
-
-let videos = load();
-let currentId = null;
-const $ = id => document.getElementById(id);
-function load(){ try { const x=JSON.parse(localStorage.getItem("factoryAI.videos")); return Array.isArray(x)&&x.length?x:structuredClone(SEED); } catch { return structuredClone(SEED); } }
-function save(){ localStorage.setItem("factoryAI.videos",JSON.stringify(videos)); render(); }
-function escapeHtml(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+let videos=load(), currentId=null, bgURL=null, audioURL=null, resultURL=null;
+const $=id=>document.getElementById(id);
+function load(){try{const x=JSON.parse(localStorage.getItem("factoryAI.videos"));return Array.isArray(x)&&x.length?x:structuredClone(SEED)}catch{return structuredClone(SEED)}}
+function save(){localStorage.setItem("factoryAI.videos",JSON.stringify(videos));render()}
+function escapeHtml(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function render(){
- $("countAll").textContent=videos.length;
- const approved=videos.filter(v=>v.status==="Freigegeben").length;
- $("countApproved").textContent=approved; $("countOpen").textContent=videos.length-approved;
- $("videoList").innerHTML=videos.map(v=>`
- <article class="video-card">
-   <div class="card-top"><span class="category">${escapeHtml(v.category)}</span><span class="status ${v.status==="Freigegeben"?"approved":""}">${escapeHtml(v.status)}</span></div>
-   <h3>${escapeHtml(v.title)}</h3><p>${escapeHtml(v.hook)}</p>
-   <div class="card-bottom"><span>VIDEO ${v.id} · 60 SEK.</span><button class="edit-btn" data-edit="${v.id}">Öffnen & bearbeiten →</button></div>
- </article>`).join("");
+ $("countAll").textContent=videos.length;const n=videos.filter(v=>v.status==="Freigegeben").length;
+ $("countApproved").textContent=n;$("countOpen").textContent=videos.length-n;
+ $("videoList").innerHTML=videos.map(v=>`<article class="video-card"><div class="card-top"><span class="category">${escapeHtml(v.category)}</span><span class="status ${v.status==="Freigegeben"?"approved":""}">${escapeHtml(v.status)}</span></div><h3>${escapeHtml(v.title)}</h3><p>${escapeHtml(v.hook)}</p><div class="card-bottom"><span>VIDEO ${v.id}</span><button class="edit-btn" data-edit="${v.id}">Öffnen & bearbeiten →</button></div></article>`).join("");
  document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openEditor(Number(b.dataset.edit))));
+ $("projectSelect").innerHTML=videos.map(v=>`<option value="${v.id}">${escapeHtml(v.title)}</option>`).join("");
 }
-function openEditor(id){
- currentId=id; const v=videos.find(x=>x.id===id); if(!v)return;
- $("editTitle").textContent="Video "+id; $("titleInput").value=v.title; $("hookInput").value=v.hook; $("scriptInput").value=v.script; $("stockInput").value=v.stock;
- $("approveBtn").textContent=v.status==="Freigegeben"?"Freigegeben ✓":"Freigeben";
- $("approveBtn").disabled=v.status==="Freigegeben";
- $("editor").showModal();
+function openEditor(id){currentId=id;const v=videos.find(x=>x.id===id);if(!v)return;$("editTitle").textContent="Video "+id;$("titleInput").value=v.title;$("hookInput").value=v.hook;$("scriptInput").value=v.script;$("stockInput").value=v.stock;$("approveBtn").textContent=v.status==="Freigegeben"?"Freigegeben ✓":"Freigeben";$("approveBtn").disabled=v.status==="Freigegeben";$("editor").showModal()}
+function saveEditor(){const v=videos.find(x=>x.id===currentId);if(!v)return;v.title=$("titleInput").value.trim();v.hook=$("hookInput").value.trim();v.script=$("scriptInput").value.trim();v.stock=$("stockInput").value.trim();save()}
+$("saveBtn").addEventListener("click",()=>{saveEditor();$("exportStatus").textContent="Änderungen gespeichert."});
+$("approveBtn").addEventListener("click",()=>{saveEditor();const v=videos.find(x=>x.id===currentId);if(v)v.status="Freigegeben";save();$("editor").close()});
+$("resetBtn").addEventListener("click",()=>{if(confirm("Alle Änderungen zurücksetzen?")){videos=structuredClone(SEED);save()}});
+$("exportBtn").addEventListener("click",()=>{const approved=videos.filter(v=>v.status==="Freigegeben");if(!approved.length){$("exportStatus").textContent="Noch keine Videos freigegeben.";return}const data={app:"FACTORY AI",exportedAt:new Date().toISOString(),platforms:{youtube:$("youtube").checked,tiktok:$("tiktok").checked},videos:approved};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});downloadBlob(blob,"factory-ai-freigegebene-videos.json");$("exportStatus").textContent=approved.length+" freigegebene(s) Projekt(e) exportiert."});
+function downloadBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+$("backgroundFile").addEventListener("change",e=>{if(bgURL)URL.revokeObjectURL(bgURL);bgURL=e.target.files[0]?URL.createObjectURL(e.target.files[0]):null});
+$("audioFile").addEventListener("change",e=>{if(audioURL)URL.revokeObjectURL(audioURL);audioURL=e.target.files[0]?URL.createObjectURL(e.target.files[0]):null});
+function wrapLines(ctx,text,maxWidth){const words=text.split(/\s+/);let lines=[],line="";for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines}
+function drawFrame(ctx,video,project,t,elapsed,total){
+ const W=720,H=1280;ctx.fillStyle="#10131c";ctx.fillRect(0,0,W,H);
+ if(video.readyState>=2&&video.videoWidth){const scale=Math.max(W/video.videoWidth,H/video.videoHeight),w=video.videoWidth*scale,h=video.videoHeight*scale;ctx.drawImage(video,(W-w)/2,(H-h)/2,w,h)}else{const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,"#253b63");g.addColorStop(1,"#10131c");ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+ const shade=ctx.createLinearGradient(0,0,0,H);shade.addColorStop(0,"rgba(0,0,0,.28)");shade.addColorStop(.48,"rgba(0,0,0,.12)");shade.addColorStop(1,"rgba(0,0,0,.82)");ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
+ ctx.textAlign="center";ctx.fillStyle="#c8f36a";ctx.font="800 25px Arial";ctx.fillText("FACTORY AI · FAKTEN",W/2,95);
+ const hook=project.hook||project.title;ctx.fillStyle="#fff";ctx.font="900 54px Arial";const hlines=wrapLines(ctx,hook,610).slice(0,3);hlines.forEach((l,i)=>ctx.fillText(l,W/2,245+i*64));
+ const words=(project.script||"").split(/\s+/).filter(Boolean);const start=Math.floor((elapsed/total)*words.length);const chunk=words.slice(start,start+7).join(" ");ctx.font="900 48px Arial";const lines=wrapLines(ctx,chunk,620);const base=H-310-(lines.length-1)*58;
+ ctx.lineWidth=7;ctx.strokeStyle="rgba(0,0,0,.85)";ctx.fillStyle="#fff";lines.forEach((l,i)=>{ctx.strokeText(l,W/2,base+i*58);ctx.fillText(l,W/2,base+i*58)});
+ ctx.fillStyle="#c8f36a";ctx.fillRect(50,H-115,620,9);ctx.fillStyle="#c8f36a";ctx.fillRect(50,H-115,620*Math.min(1,elapsed/total),9);
+ ctx.font="700 20px Arial";ctx.fillStyle="rgba(255,255,255,.9)";ctx.fillText(project.category.toUpperCase(),W/2,H-55);
 }
-$("saveBtn").addEventListener("click",()=>{
- const v=videos.find(x=>x.id===currentId); if(!v)return;
- v.title=$("titleInput").value.trim();v.hook=$("hookInput").value.trim();v.script=$("scriptInput").value.trim();v.stock=$("stockInput").value.trim();save();
- $("exportStatus").textContent="Änderungen gespeichert."; 
-});
-$("approveBtn").addEventListener("click",()=>{
- const v=videos.find(x=>x.id===currentId);if(!v)return;
- v.title=$("titleInput").value.trim();v.hook=$("hookInput").value.trim();v.script=$("scriptInput").value.trim();v.stock=$("stockInput").value.trim();v.status="Freigegeben";save();$("editor").close();
-});
-$("resetBtn").addEventListener("click",()=>{if(confirm("Alle Änderungen zurücksetzen?")){videos=structuredClone(SEED);save();}});
-$("exportBtn").addEventListener("click",()=>{
- const approved=videos.filter(v=>v.status==="Freigegeben");
- if(!approved.length){$("exportStatus").textContent="Noch keine Videos freigegeben.";return;}
- const data={app:"FACTORY AI",exportedAt:new Date().toISOString(),platforms:{youtube:$("youtube").checked,tiktok:$("tiktok").checked},videos:approved};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="factory-ai-freigegebene-videos.json";a.click();URL.revokeObjectURL(url);
- $("exportStatus").textContent=approved.length+" freigegebene(s) Projekt(e) exportiert. Noch kein Plattform-Upload.";
-});
-if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+async function renderVideo(){
+ const project=videos.find(v=>v.id===Number($("projectSelect").value));if(!project)return;
+ const file=$("backgroundFile").files[0];if(!file){$("renderStatus").textContent="Bitte zuerst ein Hintergrundvideo auswählen.";return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){$("renderStatus").textContent="Dein Browser unterstützt den Videoexport leider nicht.";return}
+ const canvas=$("renderCanvas"),ctx=canvas.getContext("2d"),video=$("sourceVideo"),audio=$("sourceAudio");
+ $("renderBtn").disabled=true;$("renderStatus").textContent="Video wird vorbereitet …";
+ try{
+  video.src=bgURL;video.loop=true;video.muted=true;await video.play();
+  let total=Number($("durationSelect").value);
+  let audioContext=null,audioSource=null,audioDest=null,stream=canvas.captureStream(25);
+  if(audioURL){
+   audio.src=audioURL;audio.loop=false;await audio.play();
+   total=Math.min(total,Math.max(1,audio.duration||total));
+   audioContext=new (window.AudioContext||window.webkitAudioContext)();await audioContext.resume();
+   audioSource=audioContext.createMediaElementSource(audio);audioDest=audioContext.createMediaStreamDestination();audioSource.connect(audioDest);audioDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  }
+  const candidates=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp8,opus","video/webm"];
+  const mime=candidates.find(t=>MediaRecorder.isTypeSupported(t))||"";
+  if(!mime)throw new Error("Kein unterstütztes Videoformat gefunden.");
+  const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000});const chunks=[];
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const finished=new Promise((resolve,reject)=>{recorder.onstop=()=>resolve();recorder.onerror=()=>reject(new Error("Aufnahme fehlgeschlagen."))});
+  let start=performance.now();recorder.start(500);$("renderStatus").textContent="Aufnahme läuft – bitte FACTORY AI geöffnet lassen …";
+  await new Promise(resolve=>{
+   function frame(now){const elapsed=Math.min(total,(now-start)/1000);drawFrame(ctx,video,project,elapsed,total);if(elapsed>=total){resolve();return}requestAnimationFrame(frame)}
+   requestAnimationFrame(frame);
+  });
+  recorder.stop();await finished;video.pause();if(audioURL)audio.pause();stream.getTracks().forEach(t=>t.stop());if(audioContext)await audioContext.close();
+  const actualMime=recorder.mimeType||mime;const blob=new Blob(chunks,{type:actualMime});
+  if(!blob.size)throw new Error("Die Videodatei ist leer. Bitte erneut versuchen.");
+  if(resultURL)URL.revokeObjectURL(resultURL);resultURL=URL.createObjectURL(blob);
+  $("resultVideo").src=resultURL;$("previewWrap").hidden=false;
+  const ext=actualMime.includes("mp4")?"mp4":"webm";$("downloadVideo").href=resultURL;$("downloadVideo").download="factory-ai-video-"+project.id+"."+ext;$("downloadVideo").textContent="Video herunterladen ("+ext.toUpperCase()+")";
+  $("renderStatus").textContent="Fertig! Prüfe den Clip. Exportformat: "+ext.toUpperCase()+".";
+ }catch(err){console.error(err);$("renderStatus").textContent="Export nicht möglich: "+err.message+" Bitte Safari neu laden und erneut versuchen."}
+ finally{$("renderBtn").disabled=false}
+}
+$("renderBtn").addEventListener("click",renderVideo);
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 render();
